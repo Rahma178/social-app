@@ -201,4 +201,5 @@ async updateMany({
   }) {
     return await this.model.findByIdAndDelete(id, options);
   }
+  
 }

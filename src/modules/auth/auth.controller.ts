@@ -20,7 +20,7 @@ authRouter.post("/signin-google", Validation(googleSignInSchema), AS.signUpWithG
 
 
 authRouter.post("/test",
-    multerCloud({store_type: StoreEnum.disk}).array("attachments"),
+    multerCloud({store_type: StoreEnum.disk}).single("attachment"),
     AS.test
 )
 

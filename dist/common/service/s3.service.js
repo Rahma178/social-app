@@ -58,12 +58,45 @@ class S3Service {
         }
         return keys;
     }
+    async deleteFile(Key) {
+        const command = new client_s3_1.DeleteObjectCommand({
+            Key,
+            Bucket: config_service_1.AWS_BUCKET_NAME
+        });
+        return await this.client.send(command);
+    }
+    async deleteFiles(Keys) {
+        const mappedKeys = Keys.map((k) => {
+            return { Key: k };
+        });
+        const command = new client_s3_1.DeleteObjectsCommand({
+            Bucket: config_service_1.AWS_BUCKET_NAME,
+            Delete: {
+                Objects: mappedKeys
+            }
+        });
+        return await this.client.send(command);
+    }
     async getFile(Key) {
         const command = new client_s3_1.GetObjectCommand({
             Key,
             Bucket: config_service_1.AWS_BUCKET_NAME
         });
         return await this.client.send(command);
+    }
+    async getFiles(folderName) {
+        const command = new client_s3_1.ListObjectsCommand({
+            Prefix: `social_media_app/${folderName}`,
+            Bucket: config_service_1.AWS_BUCKET_NAME
+        });
+        return await this.client.send(command);
+    }
+    async deleteFolder(folderName) {
+        const { Contents } = await this.getFiles(folderName);
+        const mappedData = Contents?.map((k) => {
+            return k.Key;
+        }); //["",""]
+        return await this.deleteFiles(mappedData);
     }
     async createPreSignedUrl({ path, ContentType, fileName }) {
         const Key = `social_media_app/${path}/${(0, node_crypto_1.randomUUID)()}_${fileName}`;
@@ -74,6 +107,15 @@ class S3Service {
         });
         const url = await (0, s3_request_presigner_1.getSignedUrl)(this.client, command, { expiresIn: 60 });
         return { url, Key };
+    }
+    async getPreSignedUrl({ Key, expiresIn = 60, download }) {
+        const command = new client_s3_1.GetObjectCommand({
+            Key,
+            Bucket: config_service_1.AWS_BUCKET_NAME,
+            ResponseContentDisposition: download ? `attachment; filename="${Key.split("/").pop()}"` : undefined
+        });
+        const url = await (0, s3_request_presigner_1.getSignedUrl)(this.client, command, { expiresIn });
+        return url;
     }
 }
 exports.S3Service = S3Service;

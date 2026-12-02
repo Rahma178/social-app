@@ -2,3 +2,5 @@
 node_modules
 config/*
 !config/config.service.js
+.env*
+src/config/*firebase-adminsdk*.json

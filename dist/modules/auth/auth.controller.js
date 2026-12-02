@@ -19,5 +19,5 @@ authRouter.post("/logout", authentication_1.authentication, auth_service_1.defau
 authRouter.post("/forget-password", (0, valodation_1.Validation)(auth_validation_1.forgetPasswordSchema), auth_service_1.default.forgetPassword);
 authRouter.patch("/reset-password", (0, valodation_1.Validation)(auth_validation_1.resetPasswordSchema), auth_service_1.default.resetPassword);
 authRouter.post("/signin-google", (0, valodation_1.Validation)(auth_validation_1.googleSignInSchema), auth_service_1.default.signUpWithGmail);
-authRouter.post("/test", (0, multer_cloud_1.default)({ store_type: multer_enum_1.StoreEnum.disk }).array("attachments"), auth_service_1.default.test);
+authRouter.post("/test", (0, multer_cloud_1.default)({ store_type: multer_enum_1.StoreEnum.disk }).single("attachment"), auth_service_1.default.test);
 exports.default = authRouter;

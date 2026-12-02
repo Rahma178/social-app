@@ -9,10 +9,13 @@ import authRouter from "./modules/auth/auth.controller";
 import ConnectionDB from "./DB/connectionDB";
 import  RedisService  from "./DB/redis.connection";
 import userRouter from "./modules/users/user.controller";
-import { success_response } from "./common/utilitis/success.responce";
+// import { success_response } from "./common/utilitis/success.responce";
 import { default_success } from "./common/middleware/success.res.middleware";
 import { S3Service } from "./common/service/s3.service";
 import {pipeline} from 'stream/promises'
+import notificationService from "./common/service/notification.service";
+import postRouter from "./modules/posts/post.controller";
+import commentRouter from "./modules/comments/comment.controller";
 
 const app = express();
 const port = PORT;
@@ -38,10 +41,45 @@ export const bootstrap = async () => {
         res.status(200).json({ message: "hello on my app" })
     })
 
+
+    app.post('/send-notification', async (req: Request, res: Response, next: NextFunction) => {
+    console.log(req.body)
+    await notificationService.sendNotification({
+      token: req.body.token,
+      data: {
+        title: "hi hi hi ",
+        body: "hi tany ya negm"
+      }
+    })
+  })
+
+
     // app.use(success_response);
 
     app.use("/auth", authRouter)
     app.use("/user", userRouter)
+    app.use("/posts", postRouter)
+    app.use("/comments", commentRouter);
+
+    app.get("/upload", async (req: Request, res: Response, next: NextFunction) => {
+        const { folderName } = req.query as { folderName: string }
+        const { Contents } = await new S3Service().getFiles(folderName)
+        const data = Contents?.map((file) => {
+            return { key: file.Key }
+        })
+        res.status(200).json({ data })
+    })
+    
+
+    app.get("/upload/pre-signed/*path", async (req: Request, res: Response, next: NextFunction) => {
+        const { path } = req.params as { path: string[] }
+        const Key = path.join("/")
+        const download = typeof req.query.download === "string" ? req.query.download : undefined;
+        const url = await new S3Service().getPreSignedUrl({ Key, download });
+
+        res.status(200).json({ url })
+    })
+
 
     app.get("/upload/*path", async (req: Request, res: Response, next: NextFunction) => {
   const { path } = req.params as { path: string[] };
@@ -60,7 +98,7 @@ export const bootstrap = async () => {
 
   pipeline(stream, res);
 });
-
+ 
 
     app.use("/*demo", (req: Request, res: Response, next: NextFunction) => {
         throw new AppError(`Url:${req.originalUrl} with method:${req.method} not found`, 404)

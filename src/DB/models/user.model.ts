@@ -1,4 +1,4 @@
-import mongoose,{HydratedDocument, mongo} from "mongoose";
+import mongoose,{HydratedDocument, mongo, Types} from "mongoose";
 import { GenderEnum, RoleEnum } from "../../common/enum/user.enum";
 import sendEmail from "../../common/service/send.email";
 import { hashSync } from "bcrypt";
@@ -16,7 +16,8 @@ export interface IUser {
   phone?: string,
   profileImage?: string,
   changeCredentialAt?: Date,
-  isPrivate: { type: Boolean, default: false }
+  isPrivate: { type: Boolean, default: false },
+  friends: Types.ObjectId[]
 }
 
 
@@ -30,6 +31,7 @@ const userSchema = new mongoose.Schema<IUser>({
   phone: String,
   profileImage: String,
   isConfirmed: Boolean,
+  friends:[{types: Types.ObjectId, ref: "User"}],
 }, {
   timestamps: true,
   strictQuery: true

@@ -17,6 +17,8 @@ const user_controller_1 = __importDefault(require("./modules/users/user.controll
 const success_res_middleware_1 = require("./common/middleware/success.res.middleware");
 const s3_service_1 = require("./common/service/s3.service");
 const promises_1 = require("stream/promises");
+const notification_service_1 = __importDefault(require("./common/service/notification.service"));
+const post_controller_1 = __importDefault(require("./modules/posts/post.controller"));
 const app = (0, express_1.default)();
 const port = config_service_1.PORT;
 const limiter = (0, express_rate_limit_1.rateLimit)({
@@ -34,9 +36,35 @@ const bootstrap = async () => {
     app.get('/', (req, res, next) => {
         res.status(200).json({ message: "hello on my app" });
     });
+    app.post('/send-notification', async (req, res, next) => {
+        console.log(req.body);
+        await notification_service_1.default.sendNotification({
+            token: req.body.token,
+            data: {
+                title: "hi hi hi ",
+                body: "hi tany ya negm"
+            }
+        });
+    });
     // app.use(success_response);
     app.use("/auth", auth_controller_1.default);
     app.use("/user", user_controller_1.default);
+    app.use("/posts", post_controller_1.default);
+    app.get("/upload", async (req, res, next) => {
+        const { folderName } = req.query;
+        const { Contents } = await new s3_service_1.S3Service().getFiles(folderName);
+        const data = Contents?.map((file) => {
+            return { key: file.Key };
+        });
+        res.status(200).json({ data });
+    });
+    app.get("/upload/pre-signed/*path", async (req, res, next) => {
+        const { path } = req.params;
+        const Key = path.join("/");
+        const download = typeof req.query.download === "string" ? req.query.download : undefined;
+        const url = await new s3_service_1.S3Service().getPreSignedUrl({ Key, download });
+        res.status(200).json({ url });
+    });
     app.get("/upload/*path", async (req, res, next) => {
         const { path } = req.params;
         const Key = path.join("/");
