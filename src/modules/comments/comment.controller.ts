@@ -14,13 +14,20 @@ commentRouter.post(
   CS.createComment
 );
 
+commentRouter.post(
+  "/:commentId/reply",
+  authentication,
+  Validation(CV.createCommentSchema),
+  CS.createReplyComment
+);
+
 commentRouter.get(
   "/post/:postId",
   authentication,
   Validation(CV.getPostCommentsSchema),
   CS.getPostComments
 );
-
+ 
 commentRouter.get(
   "/:commentId",
   authentication,

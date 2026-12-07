@@ -47,6 +47,17 @@ export abstract class DBRepository<TDocument> {
     return await this.model.findOne(filter, projection, options);
   }
 
+//   findOne = async ({ filter, options, projection }: {
+//   filter: QueryFilter<T>,
+//   projection?: ProjectionType<T>,
+//   options?: QueryOptions<T>
+// }) => {
+//   let query = this.model.findOne(filter)
+//   if (options?.select) query = query.select(options?.select)
+//   if (options?.populate) query = query.populate(options?.populate as PopulateOptions)
+//   return await query.exec()
+// }
+
   async find({
     filter = {},
     projection = {},

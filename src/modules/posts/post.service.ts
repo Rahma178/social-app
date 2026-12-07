@@ -342,6 +342,48 @@ getSinglePost = successResponse(
 );
 
 
+getPostswithcomments = successResponse(
+  async (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user) {
+      throw new AppError("Unauthorized", 401);
+    }
+    const posts = await this._postRepo.find({
+      filter: {
+        $or: [
+          { availability: AvailabilityEnum.public },
+          { availability: AvailabilityEnum.onlyMe, createdBy: req.user._id },
+          { availability: AvailabilityEnum.friends, createdBy: { $in: [...(req.user.friends || []), req.user._id] } },
+          { tags: { $in: [req.user._id] } }
+        ]
+      },
+      options: {
+        populate: [
+          {
+            path: "comments",
+            match: { commentId: { $exists: false } }
+          }
+        ]
+      }
+    });
+
+    // let docs = []
+    // for (const post of posts) {
+    //   const comments = await this._CommentRepo.find({
+    //     filter: {
+    //       postId: post._id,
+    //       commentId: { $exists: false }
+    //     }
+    //   })
+    //   // post.comments = comments
+    //   docs.push({ ...post.toObject(), comments })
+    // }
+    return {
+      data: posts,
+      statusCode: 200
+    };
+  }
+);
+
 } 
 
 export default new PostService();
