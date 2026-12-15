@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema<IUser>({
   phone: String,
   profileImage: String,
   isConfirmed: Boolean,
-  friends:[{types: Types.ObjectId, ref: "User"}],
+  friends:[{type: Types.ObjectId, ref: "User"}],
 }, {
   timestamps: true,
   strictQuery: true

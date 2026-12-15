@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Validation = void 0;
+exports.validation_gql = exports.Validation = void 0;
 const globalErrorHandling_1 = require("../utilitis/globalErrorHandling");
+const graphql_1 = require("graphql");
 const Validation = (schema) => {
     return async (req, res, next) => {
         const ResultError = [];
@@ -21,3 +22,15 @@ const Validation = (schema) => {
     };
 };
 exports.Validation = Validation;
+const validation_gql = async (schema, args) => {
+    const result = await schema.safeParseAsync(args);
+    if (!result.success) {
+        throw new graphql_1.GraphQLError("validation error", {
+            extensions: {
+                message: JSON.parse(result.error.message),
+            },
+        });
+    }
+    return true;
+};
+exports.validation_gql = validation_gql;

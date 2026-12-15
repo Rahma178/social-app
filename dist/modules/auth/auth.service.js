@@ -49,6 +49,10 @@ const node_crypto_1 = require("node:crypto");
 const config_service_1 = require("../../config/config.service");
 const google_auth_library_1 = require("google-auth-library");
 const s3_service_1 = require("../../common/service/s3.service");
+const users = [
+    { id: 1, name: "Rahma", age: 24, gender: "female" },
+    { id: 2, name: "Rahma1", age: 20, gender: "female" },
+];
 class AuthService {
     _userRepo = new user_repository_1.UserRepository;
     s3Service = new s3_service_1.S3Service;
@@ -290,6 +294,23 @@ class AuthService {
             message: "done",
             data: { k: Key }
         });
+    };
+    // ==================== GraphQL ====================
+    getUser = (args) => {
+        const { id } = args;
+        return users.find((user) => user.id == id);
+    };
+    getUsers = () => {
+        return users;
+    };
+    createUser = (args) => {
+        const userExists = users.some((user) => user.id === args.id);
+        console.log("getUser result:", users);
+        if (userExists) {
+            throw new globalErrorHandling_1.AppError("User already exists");
+        }
+        users.push(args);
+        return users;
     };
 }
 exports.default = new AuthService();

@@ -50,6 +50,14 @@ const PostScheme = new mongoose_1.default.Schema({
 }, {
     timestamps: true,
     strictQuery: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true }
+});
+PostScheme.virtual("comments", {
+    ref: "Comment",
+    localField: "_id",
+    foreignField: "postId"
+    // justOne: false
 });
 const postModel = mongoose_1.default.models.Post || mongoose_1.default.model("Post", PostScheme);
 exports.default = postModel;

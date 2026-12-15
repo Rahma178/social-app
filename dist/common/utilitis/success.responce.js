@@ -1,8 +1,27 @@
 "use strict";
-// import type { NextFunction, Request, Response } from "express";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.success_response = void 0;
-const success_response = ({ res, statusCode, message = "Done", data = undefined }) => {
-    return res.status(statusCode || 200).json({ message, data });
+exports.successResponse = void 0;
+const successResponse = (fn) => {
+    return async (req, res, next) => {
+        const { message = "done", data = undefined, statusCode = 200 } = await fn(req, res, next);
+        if (res.headersSent)
+            return;
+        return res.status(statusCode).json({ message, data });
+    };
 };
-exports.success_response = success_response;
+exports.successResponse = successResponse;
+// import { Response } from "express";
+// interface SuccessResponseParams {
+//     res: Response;
+//     statusCode?: number;
+//     message?: string;
+//     data?: any;
+// }
+// export const success_response = ({
+//     res,
+//     statusCode,
+//     message = "Done",
+//     data = undefined
+// }: SuccessResponseParams) => {
+//     return res.status(statusCode || 200).json({ message, data });
+// };

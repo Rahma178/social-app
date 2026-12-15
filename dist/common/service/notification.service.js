@@ -19,5 +19,11 @@ class NotificationService {
             data
         });
     }
+    async sendNotifications({ tokens, data }) {
+        return await (0, messaging_1.getMessaging)(this.client).sendEachForMulticast({
+            tokens,
+            data
+        });
+    }
 }
 exports.default = new NotificationService();

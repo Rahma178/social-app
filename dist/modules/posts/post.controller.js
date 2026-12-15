@@ -44,4 +44,8 @@ const authentication_1 = require("../../common/middleware/authentication");
 const valodation_1 = require("../../common/middleware/valodation");
 const postRouter = (0, express_1.Router)();
 postRouter.post("/", authentication_1.authentication, (0, multer_cloud_js_1.default)({}).array("attachments", 5), (0, valodation_1.Validation)(PV.createPostSchema), post_service_1.default.createPost);
+postRouter.patch("/:postId", authentication_1.authentication, (0, multer_cloud_js_1.default)({}).array("attachments", 5), (0, valodation_1.Validation)(PV.updatePostSchema), post_service_1.default.updatePost);
+postRouter.delete("/:postId", authentication_1.authentication, post_service_1.default.deletePost);
+postRouter.get("/", authentication_1.authentication, post_service_1.default.getPosts);
+postRouter.get("/:postId", authentication_1.authentication, post_service_1.default.getSinglePost);
 exports.default = postRouter;

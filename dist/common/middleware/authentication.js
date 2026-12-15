@@ -3,12 +3,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.authentication = void 0;
+exports.authentication_gql = exports.authentication = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const config_service_1 = require("../../config/config.service");
 const redis_connection_1 = __importDefault(require("../../DB/redis.connection"));
+const globalErrorHandling_1 = require("../utilitis/globalErrorHandling");
 const user_repository_1 = require("../../DB/repository/user.repository");
 const _userRepo = new user_repository_1.UserRepository();
+// ================= Express middleware (REST) =================
 const authentication = async (req, res, next) => {
     try {
         const { authorization } = req.headers;
@@ -43,3 +45,37 @@ const authentication = async (req, res, next) => {
     }
 };
 exports.authentication = authentication;
+// ================= GraphQL authentication =================
+const authentication_gql = async (authorization) => {
+    const [prefix, token] = authorization.split(" ");
+    if (!token) {
+        throw new globalErrorHandling_1.AppError("token not exist", 401);
+    }
+    switch (prefix) {
+        case "Basic":
+            // const data = Buffer.from(token, "base64").toString();
+            // const [email, password] = data.split(":");
+            // // find db user
+            // // check password
+            // // req.set-user
+            break;
+        case "Bearer": {
+            const decoded = jsonwebtoken_1.default.verify(token, config_service_1.ACCESS_TOKEN_SIGNATURE);
+            if (!decoded?.id) {
+                throw new globalErrorHandling_1.AppError("Invalid payload", 400);
+            }
+            const user = await _userRepo.findOne({
+                filter: {
+                    _id: decoded.id,
+                },
+            });
+            if (!user) {
+                throw new globalErrorHandling_1.AppError("user not found", 404);
+            }
+            return { user, decoded };
+        }
+        default:
+            throw new globalErrorHandling_1.AppError("Invalid token prefix", 400);
+    }
+};
+exports.authentication_gql = authentication_gql;

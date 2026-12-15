@@ -17,6 +17,14 @@ import { ACCESS_TOKEN_SIGNATURE, AUDIANCE_GMAIL, REFRESH_TOKEN_SIGNATURE } from 
 import { OAuth2Client } from 'google-auth-library';
 import { S3Service } from '../../common/service/s3.service';
 
+
+
+const users = [
+    { id: 1, name: "Rahma", age: 24, gender: "female" },
+    { id: 2, name: "Rahma1", age: 20, gender: "female" },
+  ];
+  
+
 class AuthService {
 
     private readonly _userRepo = new UserRepository;
@@ -356,6 +364,27 @@ class AuthService {
 
 
 
+// ==================== GraphQL ====================
+ 
+
+    getUser = (args: any) => {
+        const { id } = args;
+        return users.find((user: any) => user.id == id);
+    };
+
+    getUsers = () => {
+        return users;
+    };
+
+    createUser = (args: any) => {
+        const userExists = users.some((user: any) => user.id === args.id);
+        console.log("getUser result:", users);
+        if (userExists) {
+            throw new AppError("User already exists"); 
+        }
+        users.push(args);
+        return users;
+    };
 
 
 

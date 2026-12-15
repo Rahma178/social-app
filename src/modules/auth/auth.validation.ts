@@ -74,3 +74,9 @@ export const googleSignInSchema = {
     idToken: z.string().min(1, "Google ID Token is required")
   })
 }
+
+
+
+export const getUserSchema = z.object({
+  authorization: z.string().min(1),
+});

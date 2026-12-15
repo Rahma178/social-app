@@ -1,9 +1,11 @@
-import { type Request, type Response, type NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
-import userModel, { IUser } from '../../DB/models/user.model';
-import { ACCESS_TOKEN_SIGNATURE } from '../../config/config.service';
-import RedisService from '../../DB/redis.connection'
-import { UserRepository } from '../../DB/repository/user.repository';
+import { type Request, type Response, type NextFunction } from "express";
+import jwt, { type JwtPayload } from "jsonwebtoken";
+import { type IUser } from "../../DB/models/user.model";
+import { ACCESS_TOKEN_SIGNATURE } from "../../config/config.service";
+import RedisService from "../../DB/redis.connection";
+import { AppError } from "../utilitis/globalErrorHandling";
+import { UserRepository } from "../../DB/repository/user.repository";
+
 const _userRepo = new UserRepository();
 
 declare global {
@@ -15,6 +17,7 @@ declare global {
     }
 }
 
+// ================= Express middleware (REST) =================
 export const authentication = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { authorization } = req.headers;
@@ -51,5 +54,46 @@ export const authentication = async (req: Request, res: Response, next: NextFunc
         next();
     } catch (error: any) {
         return next(new Error(error.message || "Authentication failed", { cause: 500 }));
+    }
+};
+
+// ================= GraphQL authentication =================
+export const authentication_gql = async (authorization: string) => {
+    const [prefix, token] = authorization.split(" ") as [string, string];
+
+    if (!token) {
+        throw new AppError("token not exist", 401);
+    }
+
+    switch (prefix) {
+        case "Basic":
+            // const data = Buffer.from(token, "base64").toString();
+            // const [email, password] = data.split(":");
+            // // find db user
+            // // check password
+            // // req.set-user
+            break;
+
+        case "Bearer": {
+            const decoded = jwt.verify(token, ACCESS_TOKEN_SIGNATURE!) as JwtPayload;
+            if (!decoded?.id) {
+                throw new AppError("Invalid payload", 400);
+            }
+
+            const user = await _userRepo.findOne({
+                filter: {
+                    _id: decoded.id,
+                },
+            });
+
+            if (!user) {
+                throw new AppError("user not found", 404);
+            }
+
+            return { user, decoded };
+        }
+
+        default:
+            throw new AppError("Invalid token prefix", 400);
     }
 };

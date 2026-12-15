@@ -104,6 +104,24 @@ class RedisService {
             console.log(error, "\nredis incr failed");
         }
     };
+    key(userId) {
+        return `user:FCM:${userId}`;
+    }
+    async addFCM({ userId, FCMToken }) {
+        return await this.redis_client.sAdd(this.key(userId), FCMToken);
+    }
+    async removeFCM({ userId, FCMToken }) {
+        return await this.redis_client.sRem(this.key(userId), FCMToken);
+    }
+    async getFCMs(userId) {
+        return await this.redis_client.sMembers(this.key(userId));
+    }
+    async hasFCMs(userId) {
+        return await this.redis_client.sCard(this.key(userId));
+    }
+    async removeFCMUser(userId) {
+        return await this.redis_client.del(this.key(userId));
+    }
 }
 exports.RedisService = RedisService;
 exports.default = new RedisService();

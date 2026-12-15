@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.googleSignInSchema = exports.resetPasswordSchema = exports.forgetPasswordSchema = exports.refreshTokenSchema = exports.signInSchema = exports.confirmEmailSchema = exports.signUpSchema = void 0;
+exports.getUserSchema = exports.googleSignInSchema = exports.resetPasswordSchema = exports.forgetPasswordSchema = exports.refreshTokenSchema = exports.signInSchema = exports.confirmEmailSchema = exports.signUpSchema = void 0;
 const z = __importStar(require("zod"));
 const user_enum_1 = require("../../common/enum/user.enum");
 exports.signUpSchema = {
@@ -96,3 +96,6 @@ exports.googleSignInSchema = {
         idToken: z.string().min(1, "Google ID Token is required")
     })
 };
+exports.getUserSchema = z.object({
+    authorization: z.string().min(1),
+});

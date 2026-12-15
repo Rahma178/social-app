@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import {  type ZodType } from "zod";
 import { AppError } from "../utilitis/globalErrorHandling";
+import { GraphQLError } from "graphql";
 
 type ReqType = keyof Request;
 type SchemaType = Partial<Record<ReqType, ZodType>>;
@@ -30,3 +31,18 @@ export const Validation = (schema: SchemaType) => {
         next();
     }
 }
+
+
+export const validation_gql = async (schema: ZodType, args: any) => {
+  const result = await schema.safeParseAsync(args);
+
+  if (!result.success) {
+    throw new GraphQLError("validation error", {
+      extensions: {
+        message: JSON.parse(result.error.message),
+      },
+    });
+  }
+
+  return true;
+};
